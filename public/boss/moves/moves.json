@@ -1,0 +1,100 @@
+{
+  "groups": [
+    {
+      "name": "Locomotion",
+      "moves": [
+        {
+          "id": "idle",
+          "label": "Idle",
+          "from": "ual",
+          "clip": "Idle_Loop",
+          "loop": true,
+          "walk": false
+        },
+        {
+          "id": "walk",
+          "label": "Walk",
+          "from": "ual",
+          "clip": "Walk_Loop",
+          "loop": true,
+          "walk": true
+        },
+        {
+          "id": "sprint",
+          "label": "Sprint",
+          "from": "ual",
+          "clip": "Sprint_Loop",
+          "loop": true,
+          "walk": true
+        }
+      ]
+    }
+  ],
+  "walks": [
+    {
+      "label": "Locomotion",
+      "idle": "idle",
+      "walk": "walk"
+    }
+  ],
+  "slams": [
+    {
+      "label": "Swipe",
+      "id": "titan-swipe"
+    }
+  ],
+  "plant": {
+    "id": "titan-crack"
+  },
+  "ual": [
+    "../locomotion.glb"
+  ],
+  "own": [
+    {
+      "id": "titan-crack",
+      "label": "The crack",
+      "file": "../own/crack.json"
+    },
+    {
+      "id": "titan-swipe",
+      "label": "Swipe",
+      "file": "../own/swipe.json"
+    },
+    {
+      "id": "titan-throw",
+      "label": "Sun throw",
+      "file": "../own/throw.json"
+    },
+    {
+      "id": "titan-clap",
+      "label": "The clap",
+      "file": "../own/clap.json"
+    },
+    {
+      "id": "titan-nova",
+      "label": "Supernova",
+      "file": "../own/nova.json"
+    },
+    {
+      "id": "titan-swipe-r",
+      "label": "Swipe (right hand)",
+      "file": "../own/swipe.json",
+      "mirror": true
+    }
+  ],
+  "throw": {
+    "id": "titan-throw"
+  },
+  "clap": {
+    "id": "titan-clap"
+  },
+  "nova": {
+    "id": "titan-nova"
+  },
+  "run": {
+    "id": "sprint"
+  },
+  "swipeR": {
+    "id": "titan-swipe-r"
+  }
+}

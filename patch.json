@@ -1,0 +1,17 @@
+{
+	"project": "aditya-pandey/small-magic-eclipse-dragon",
+	"version": "2.13.0",
+	"channel": "public",
+	"files": "dist",
+	"recipe": {
+		"credits": [
+			{"files": "**/fire-dragon.glb", "license": "CC-BY-4.0", "source": "https://vinish.dev/free-3d-models/dragons", "author": "vinish.dev"},
+			{"files": "**/spear_A.glb", "license": "CC0-1.0", "source": "https://kaylousberg.itch.io/fantasy-weapons-bits", "author": "KayKit"}
+		],
+		"test": {
+			"move_keys": [
+				"KeyW"
+			]
+		}
+	}
+}

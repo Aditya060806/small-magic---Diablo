@@ -1,0 +1,22 @@
+#dragon-hud { position: fixed; inset: 0; color: #fff0cf; text-align: center; font-family: Georgia, serif; pointer-events: none; z-index: 12; text-shadow: 0 2px 5px #170b08; }
+#dragon-hud[hidden], #dragon-hud [hidden] { display: none; }
+body.booked #dragon-hud, body.menued #dragon-hud { visibility: hidden; }
+#book .ent.long-name .nm { width: calc(var(--u) * 11.5); white-space: normal; text-align: center; font-size: calc(var(--u) * 1.85); }
+.dragon-boss { position: absolute; top: 16vh; left: 50%; transform: translateX(-50%); width: min(480px, 65vw); }
+.dragon-heading span { display: block; font: 10px/1.6 system-ui, sans-serif; letter-spacing: .25em; color: #ecc498; }
+.dragon-heading b { display: block; font-size: 23px; margin-bottom: 8px; }
+.dragon-health { height: 8px; background: #241813dd; border: 1px solid #ba8a58; padding: 2px; box-shadow: 0 2px 16px #11040066; }
+.dragon-health i { display: block; height: 100%; background: #e9683d; transition: width .15s; }
+.dragon-readout { display: flex; justify-content: space-between; margin-top: 5px; font: 11px system-ui, sans-serif; }
+.dragon-warning { font-size: 15px; color: #ffda9c; min-height: 20px; }
+.dragon-result { font-size: 22px; color: #fff4c9; }
+.dragon-player { position: fixed; bottom: 70px; left: 30px; width: 150px; text-align: left; font: 10px system-ui, sans-serif; letter-spacing: .1em; }
+.dragon-player strong { float: right; font-size: 14px; }
+.dragon-player div, .dragon-charge div { margin-top: 7px; height: 5px; background: #1c2029bb; border: 1px solid #ae9c72; }
+.dragon-player i { display: block; height: 100%; background: #86d8ab; }
+.dragon-charge { position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%); width: min(360px, 75vw); font: 12px system-ui, sans-serif; color: #b9eeff; letter-spacing: .08em; }
+.dragon-charge i { display: block; height: 100%; background: #bef6ff; box-shadow: 0 0 16px #62bfff; }
+.dragon-help { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); width: min(500px, 75vw); font: 11px/1.7 system-ui, sans-serif; color: #f3e0b8; }
+#dragon-hud[data-frozen="true"] .dragon-warning { color: #bbddff; }
+#dragon-hud::after { content: ''; position: fixed; inset: 0; box-shadow: inset 0 0 80px rgba(200, 30, 12, var(--hit, 0)); pointer-events: none; }
+@media (max-width: 700px) { .dragon-boss { top: 19vh; width: 75vw; } .dragon-heading b { font-size: 18px; } .dragon-player { bottom: 80px; left: 15px; } .dragon-help { font-size: 10px; } }

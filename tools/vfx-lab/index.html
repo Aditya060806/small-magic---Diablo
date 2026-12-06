@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdict VFX Lab</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 12px/1.35 ui-monospace, Consolas, monospace; color: #e8dccb; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 10px; top: 8px; pointer-events: none; text-shadow: 0 1px 2px #000; white-space: pre; }
+  #hud b { color: #ff8a3c; }
+  #keys { position: fixed; right: 10px; bottom: 8px; opacity: 0.6; white-space: pre; text-align: right; }
+  body.film #keys { display: none; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="keys">space play/pause · . step · r restart · 1 play cam · 2 side · 3 wide · s slow 4x · d day/dusk · h stale hands</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
