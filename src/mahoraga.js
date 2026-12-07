@@ -3059,6 +3059,8 @@ export function createMahoraga(o) {
   const say = (what, x = {}) => o.heard?.('mahoraga', { what, ...x });
   return {
     wild: wildOne, ally: allyOne,
+    // The playable Shapeshifter shares the sculpted geometry already made for both summons.
+    shape,
     get entity() { return wildOne.entity; }, get adapt() { return wildOne.adapt; },
     get phase() { return active().phase; },
     get ready() { return wildOne.ready && allyOne.ready; }, whenReady: Promise.all([wildOne.whenReady, allyOne.whenReady]),

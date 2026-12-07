@@ -62,6 +62,7 @@ import { createAtomic } from './atomic.js';
 import { createBody as lookBody } from './mahoraga-body.js';
 import { createEntities, createPlayer } from './entities.js';
 import { createMahoraga } from './mahoraga.js';
+import { createShapeshifter } from './shapeshifter.js';
 import { createStand } from './stand.js';
 import { createAllyMark } from './ally-mark.js';
 import { createDomain } from './domain.js';
@@ -599,7 +600,8 @@ let bookSounds = 'paper', book = null, wheelHeld = false;
 // (the keys spells are on, as they are said in a line; and the key one spell is on now, or its name if it is on none)
 const keysSaid = () => { const n = spells?.bar.length ?? 0; return n > 11 ? '1 to 0, - and =' : n > 10 ? '1 to 0 and -' : n > 9 ? '1 to 0' : `1 to ${n}`; };
 const keyOf = (key) => { const i = SPELLS.findIndex((s) => s.key === key), slot = spells?.bar.indexOf(i) ?? -1; return slot >= 0 ? KEYS[slot] : SPELLS[i]?.name ?? ''; };
-const spells = staff && !duelling ? createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, gather, zenith, doom, gaze, smite, ward, constellation, earth, vermilion, purple, atomic, mahoraga, dragon, domain, shrine, clash, web, kings, entities, camera, walker, dom: renderer.domElement, carried, onBar, own: () => !hyperion?.outcome && !book?.shown && !paused && !menuUp && !deaf, gate: bossAsked ? (k, quiet) => bossFight?.allows(k, quiet) ?? true : null, onSelect: (i) => { spellsBar.select(i); book?.show(i); ({ gather: hymn, zenith: anthem, doom: dirge, gaze: gazeBeats, shrine: chant })[SPELLS[i]?.key]?.ready(); } }) : null;
+const shapeshifter = staff && !duelling && !bossAsked && !bossMode ? createShapeshifter({ air, world, scene, camera, walker, me, entities, player, fx, fire, ruin, dragon, mahoraga, kings, dom: renderer.domElement, canOpen: () => begun && !paused && !menuUp && !deaf && !book?.shown }) : null;
+const spells = staff && !duelling ? createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, gather, zenith, doom, gaze, smite, ward, constellation, earth, vermilion, purple, atomic, mahoraga, dragon, shapeshifter, domain, shrine, clash, web, kings, entities, camera, walker, dom: renderer.domElement, carried, onBar, own: () => !hyperion?.outcome && !book?.shown && !shapeshifter?.active && !shapeshifter?.wheel && !paused && !menuUp && !deaf, gate: bossAsked ? (k, quiet) => bossFight?.allows(k, quiet) ?? true : null, onSelect: (i) => { spellsBar.select(i); book?.show(i); ({ gather: hymn, zenith: anthem, doom: dirge, gaze: gazeBeats, shrine: chant })[SPELLS[i]?.key]?.ready(); } }) : null;
 if (spells) { spellsBar.set(spells.bar); book = createBook({ box: document.getElementById('book'), spells: SPELLS, bar: spells.bar, keys: KEYS, per: Number(q.get('leaf')) || undefined, runes: world.atlas?.image, tie: (slot, i) => spells.carry(slot, i), heard: (what) => sound?.cue('menu', { what: what === 'open' ? 'move' : what, set: bookSounds }) }); }
 spellsBar.select(spells?.selected ?? 0);
 // (what the book gives back is taken up, if it is not in hand already: -1 is nothing chosen)
@@ -715,6 +717,7 @@ const wideQ = new THREE.Quaternion(), wideM = new THREE.Matrix4();
 function resetMeadow() {
   if (!spells || duel) return;
   tell('reset');
+  shapeshifter?.clear();
   spells.reset();
   dragon?.clear();
   stand?.clear(); cry?.clear(); combat?.clear(); retryKing = false; allyMark.clear(); storm.clear();
@@ -932,13 +935,15 @@ function tick(dt) {
   input.flying = walker.flying;
   input.airborne = Boolean(hyperion && !walker.grounded);
   const inp = input.read(dt);
+  shapeshifter?.handleInput(inp);
   dashAsked = Boolean(inp.dash) && !duel;
   if (deaf) { inp.drop = inp.dash = false; inp.move.x = inp.move.y = 0; inp.look.x = inp.look.y = 0; inp.jump = inp.jumpHeld = false; inp.sprint = false; inp.cast = null; inp.spell = 0; inp.zoom = 0; inp.vow = 0; inp.duel = null; inp.view = false; inp.book = inp.bookHit = false; }
   if (hyperion?.outcome === 'lost') {
     inp.move.x = inp.move.y = 0; inp.cast = false; inp.spell = 0;
     inp.jump = inp.jumpHeld = inp.dash = inp.drop = inp.bookHit = false;
   }
-  if (inp.view && me) third = !third;
+  if (inp.view && me && !shapeshifter?.active) third = !third;
+  if (shapeshifter?.active) third = true;
   // (the dodge's clock; and the eye kept on the foe, or let go)
   guard.update(time.stopped ? dt : dt * pace);
   if (guard.takeRefund()) { hop.n = Math.min(HOP.most, hop.n + 1); if (hop.n >= HOP.most) hop.wait = 0; }
@@ -1023,6 +1028,7 @@ function tick(dt) {
   const wasFlying = walker.flying;
   // (and so is the book's)
   motion?.beforeWalk(); walker.update(dt * (cleave?.pace ?? 1) * (book?.pace ?? 1), inp); motion?.afterWalk(); // (feel/motion2: the look input passes whole)
+  shapeshifter?.update(dt * pace, dt);
   // (set down: a ring of it where he lands)
   if (wasFlying && !walker.flying && shades) stepRing(walker.feet, 0.6);
   // (the eye kept softly on the foe: turned toward them a little each frame, less while the look is being moved, and let
@@ -1072,8 +1078,8 @@ function tick(dt) {
       else camera.position.copy(anchor.lerp(camera.position, 1 - Math.exp(-dt * keep)));
     } else anchor.copy(camera.position);
     camera.updateMatrixWorld(true);
-    camera.position.addScaledVector(behind.setFromMatrixColumn(camera.matrixWorld, 2), 3.3).addScaledVector(behind.setFromMatrixColumn(camera.matrixWorld, 0), 0.62);
-    camera.position.y = Math.max(camera.position.y + 0.22, world.ground(camera.position.x, camera.position.z) + 0.35);
+    camera.position.addScaledVector(behind.setFromMatrixColumn(camera.matrixWorld, 2), shapeshifter?.form === 'orvane' ? 4.8 : shapeshifter?.active ? 8 : 3.3).addScaledVector(behind.setFromMatrixColumn(camera.matrixWorld, 0), 0.62);
+    camera.position.y = Math.max(camera.position.y + (shapeshifter?.form === 'orvane' ? 1.05 : shapeshifter?.active ? 2.7 : 0.22), world.ground(camera.position.x, camera.position.z) + 0.35);
     // (and never inside a wall or beyond it, with his back to one: brought in from behind him to short of the stone.
     // Else the view was the inside of the wall, and he was not to be seen.)
     const far = eyeWay.subVectors(camera.position, eyeAt.position).length(), hit = ruin && far > 0.01 ? ruin.ray(eyeAt.position, eyeWay.divideScalar(far), far + 0.3) : null;
@@ -1100,7 +1106,7 @@ function tick(dt) {
   world.update(dt, walker.feet, camera, walker.speed);
   staff?.update(dt, walker, camera, world.sunAt?.(camera.position) ?? 1);
   if (me && !duel) {
-    me.body.visible = (third || wide > 0.03) && !doom?.bodyGone;
+    me.body.visible = (third || wide > 0.03) && !doom?.bodyGone && !shapeshifter?.active;
     if (me.body.visible) {
       // (a spell that is poured is neither gathered nor thrown: his arms are not raised for it)
       const pours = Boolean(SPELLS[spells?.selected ?? 0]?.pour);
@@ -1273,7 +1279,7 @@ const lab = window.lab = {
   get kingSound() { return kingSound; },
   /** (her dash's effects while a warning of his was up: frames drawn, frames held back for being over him) */
   dashFx: warnUp,
-  combat, domain, shrine, clash, web, chant, stand, cry, guard, why, director, bossFight, bossGrade: gradeOf, get bossUi() { return bossUi; }, gym, intercept, feelBus, feelPanel, feelSfx, vfx, feelAnim, motion, set skipDraw(v) { skipDraw = Boolean(v); }, set lockOn(v) { lockOn = Boolean(v); }, get lockOn() { return lockOn; }, resetMeadow, keyIndex: (k) => SPELLS.findIndex((s) => s.key === k), grade, regrade, giant, purple, atomic, book, mahoraga, kings, entities, summoner: player, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
+  combat, domain, shrine, clash, web, chant, stand, cry, guard, why, director, bossFight, bossGrade: gradeOf, get bossUi() { return bossUi; }, gym, intercept, feelBus, feelPanel, feelSfx, vfx, feelAnim, motion, set skipDraw(v) { skipDraw = Boolean(v); }, set lockOn(v) { lockOn = Boolean(v); }, get lockOn() { return lockOn; }, resetMeadow, keyIndex: (k) => SPELLS.findIndex((s) => s.key === k), grade, regrade, giant, purple, atomic, book, mahoraga, kings, shapeshifter, entities, summoner: player, THREE, camera, input, post, renderer, scene, timings, world, walker, clock, air, fx, fire, flames, spells, ruin, blast, hole, twister, time, wizard: other, me, drill, duel, net, set third(v) { third = Boolean(v); }, get third() { return third; }, way: world.way, heightAt: world.ground, ground: world.ground, counts: world.counts,
   player: walker,
   follow: { get yaw() { return walker.yaw; }, set yaw(v) { walker.yaw = v; }, get pitch() { return walker.pitch; }, set pitch(v) { walker.pitch = v; }, want: 0, distance: 0, pivot: new THREE.Vector3() },
   doll: { man: { bones: { Head: { getWorldPosition: (v) => v.copy(walker.feet).setY(walker.feet.y + 1.66) } } } },

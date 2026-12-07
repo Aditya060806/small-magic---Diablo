@@ -61,13 +61,14 @@ export const ALL_SPELLS = [
   { key: 'vermilion', name: 'Vermilion', art: 'vermilion', colour: '#ff3b2f', pour: false, sides: 9, sandbox: true, says: 'A small red light for each press, eleven before a short wait. It goes after them.', cast: 'Press, and press again' },
   { key: 'dragon', name: 'Dragon Summon', art: false, colour: '#ff814c', pour: false, sides: 6, sandbox: true, says: 'Call Vahni, a hostile dragon that climbs to the sky ceiling, dives, lands and fights.', cast: 'Press to summon; cast again after victory or defeat to retry' },
   { key: 'indra', name: 'Indra’s Spear', art: false, colour: '#b5eeff', pour: false, sides: 3, sandbox: true, says: 'Conjure a long spear and bind lightning to it. Two fully charged hits can defeat the dragon.', cast: 'Hold to charge for 3.5 seconds, aim and release to hurl the spear' },
+  { key: 'shapeshifter', name: 'Shapeshifter', art: false, colour: '#eac28a', pour: false, sides: 3, sandbox: true, says: 'Become Mahoraga, Orvane, or Hyperion and wield six powers in the meadow.', cast: { keys: 'Press to open the three forms. Pick with the mouse or 1–3; G opens it again, 1–6 choose attacks, 0 returns to the Warden.', pad: 'Press to open the three forms. Choose with the stick and confirm; View opens it again. Shoulders choose attacks.' } },
   { key: 'colossus', name: 'Colossus', art: 'zenith', colour: '#ffd27a', pour: false, sides: 10, sandbox: true, says: 'A giant written in light stands up behind you, and brings his staff down the way you face.', cast: 'Hold to raise him, let go for the blow' },
 ].map((spell, i) => ({ art: String(i + 1), ...spell }));
 export const SPELLS = ALL_SPELLS.filter((spell) => BOSS ? BOSS_SPELLS.includes(spell.key) : spell.key !== 'colossus' || COLOSSUS);
 /** The keys spells are carried on, in their order: as each is written on a bead, and as a keyboard calls it. */
 export const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'], CODES = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'];
 /** The spells the staff carries as made, in the order of their keys: from the least of them to the greatest. (Wind and Growth are in the book.) */
-export const AS_MADE = ['dragon', 'indra', 'fire', 'frost', 'explosion', 'time', 'cleave', 'purple', 'atomic'];
+export const AS_MADE = ['dragon', 'indra', 'shapeshifter', 'fire', 'explosion', 'time', 'cleave', 'purple', 'atomic'];
 /**
  * How many the staff carries: one to a key, which is fewer than there are spells. (`?keys=8` in the address leaves it
  * so many keys and no more, for looking into the book of spells. Not for players.)
@@ -75,7 +76,7 @@ export const AS_MADE = ['dragon', 'indra', 'fire', 'frost', 'explosion', 'time',
 export const CARRIED = ((n) => (n >= 1 && n < KEYS.length ? Math.floor(n) : KEYS.length))(Number(new URLSearchParams(location.search).get('keys')));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, gather, zenith, doom, gaze, smite, ward, constellation, earth, vermilion, purple, atomic, mahoraga, dragon = null, domain = null, shrine = null, clash = null, web = null, kings = null, entities, camera, walker, dom, onSelect, carried: carried0, onBar, own = () => true, gate = null }) {
+export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, hole, twister, time, cleave, giant, gather, zenith, doom, gaze, smite, ward, constellation, earth, vermilion, purple, atomic, mahoraga, dragon = null, shapeshifter = null, domain = null, shrine = null, clash = null, web = null, kings = null, entities, camera, walker, dom, onSelect, carried: carried0, onBar, own = () => true, gate = null }) {
   // (whoever plays, as a side: what their spells strike is whatever is against them)
   const MINE = { faction: 'player', alive: true }, at3 = new THREE.Vector3();
   const U = air.uniforms, rnd = fx.rnd, cols = SPELLS.map((s) => new THREE.Color(s.colour));
@@ -158,7 +159,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
     // (and while it waits, the wheel says how wide it is to be: up, wider)
     dom.addEventListener('wheel', (e) => { if (!own()) return; if (shrine?.phase === 'choose') shrine.vow(-Math.sign(e.deltaY) * 2); else step(Math.sign(e.deltaY)); });
   }
-  let lit = false;
+  let shapeWas = false, lit = false;
   // What is being cast, for whoever makes the sound of it: which spell; whether one is being gathered to throw and how far;
   // whether one is being poured, where it lands, how wide it has spread there, whether that is water. And `heard` is
   // told of what happens at an instant (a thing thrown, a thing landing, a tree shaken).
@@ -341,6 +342,9 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
         hold = 0;
         // (the seal another spell left on the ground would stand there for as long as time did: it goes out)
         if (time && time.phase !== 'idle') { power = 1.3 + 0.5 * time.back; circle = time.back > 0 ? 1 : 0; sealPower = Math.max(0, sealPower - realDt * 2.5); }
+      } else if (spell.key === 'shapeshifter' && shapeshifter) {
+        if (down && !shapeWas && cooldown <= 0) { shapeshifter.open(); cooldown = 0.4; }
+        shapeWas = down; hold = 0;
       } else if (spell.key === 'dragon' && dragon) {
         if (down && !summonWas && cooldown <= 0) { dragon.summon(); cooldown = 0.5; }
         summonWas = down; hold = 0;
@@ -667,6 +671,7 @@ export function createSpells({ world, air, fx, fire, staff, beam, ruin, blast, h
         hold += 0;
       } else hold = 0;
       if (spell.key !== 'dragon') summonWas = false;
+      if (spell.key !== 'shapeshifter') shapeWas = false;
       redWas = down; altWas = alt;
       shrineWas = spell.key === 'shrine' && down;
 

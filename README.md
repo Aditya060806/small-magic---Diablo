@@ -9,6 +9,8 @@ engine: three.js
 
 This fork keeps Eclipse's existing spells and bosses, and adds **Dragon Summon** and **Indra's Spear** to the sandbox spellbook. On a fresh spell bar, **1** summons Vahni and **2** equips the spear. Existing saved bars stay as they were; use **Tab** to assign the new spells.
 
+**Shapeshifter** is the third spell on a fresh sandbox bar. Cast it to open three wheels and become **Mahoraga**, **Orvane**, or **Hyperion**. Existing saved bars can assign it through the spellbook (**Tab**). Each form uses the boss's body and has six direct attacks or defenses, with its own cooldowns. Mahoraga's wheel adapts to repeated damage; Orvane can sustain his Court and raise the Null Veil; Hyperion can eclipse his sun. While transformed, move and dash as usual, press **1–6** to choose a power and left click to use it. Press **G** or **Tab** to switch forms, or **0** to return to the Warden. On a controller, use the shoulders to choose powers, the right trigger to use one, and View to change form.
+
 Vahni flies, climbs to a 120 m sky ceiling, dives, lands, and attacks with fireball volleys, fire breath, and a shockwave. The World stops the dragon and its projectiles; its neck tilts as time freezes. Hold Indra's Spear for **3.5 seconds** to charge a visible lightning wrapped weapon, then release to throw it. Two full hits defeat Vahni. Cast Dragon Summon again after the fight to retry, or press **R** to reset the meadow.
 
 Build with `npm ci` and `npm run build`; run `node tools/eclipse-dragon-check.mjs` for browser encounter checks. The new Fire Dragon model is by vinish.dev, CC BY 4.0; the spear is by KayKit, CC0.
@@ -18,7 +20,7 @@ Staff magic in a painted meadow, in two ways.
 - **The duel:** one wizard against one, with another player on Patch (a friend by a link, or a quick match) or
   against a rival the game makes. Lightning, fire, a ward, a wall of stone, an explosion, frost and a dash; the
   first to win three rounds.
-- **The sandbox:** alone, with twenty-three spells, from a fire bolt to a tornado, a black hole, the stopping and winding
+- **The sandbox:** alone, with twenty-seven spells, from a fire bolt to a tornado, a black hole, the stopping and winding
   back of time, the Cleave, a line drawn across the view that cuts everything along it, and the Void Lance, Draw and
   Spurn made one and thrown, which erases whatever it passes through and leaves a round trench to the edge of the land,
   and Nova Within, which turns everything round its caster to dust and leaves them standing under a barrier in a crater; a hamlet whose
