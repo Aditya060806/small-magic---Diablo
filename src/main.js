@@ -42,7 +42,7 @@ import { createRuin, physicsFor } from './ruin.js';
 import { createBlast } from './blast.js';
 import { createHole } from './hole.js';
 import { createTwister } from './twister.js';
-import { createSpells, SPELLS, COLOSSUS, KEYS, CODES } from './spells.js';
+import { createSpells, SPELLS, AS_MADE, COLOSSUS, KEYS, CODES } from './spells.js';
 import { createSound } from './sound.js';
 import { createTime, CALL } from './time.js';
 import { spellBar } from './hud.js';
@@ -588,10 +588,25 @@ const lifeShow = (() => {
 // Which spells the staff carries, and on which keys (the bar), is the player's to choose, and is kept from one visit
 // to the next, by the names the spells go by in the code.
 const keptBar = !capture && !testing && !bossAsked, barKey = bossMode ? 'small-magic.bar.boss' : 'small-magic.bar';
+const optInKey = 'small-magic.bar.new-spells-opt-in';
 // (in Boss Mode, the boss's own nine, whatever they carry otherwise; and what they carry otherwise is left as it was kept)
 let carried = bossAsked ? loadoutOf(bossAsked) : null;
-try { const kept = keptBar ? JSON.parse(localStorage.getItem(barKey) ?? 'null') : null; if (Array.isArray(kept)) carried = kept.map((id) => SPELLS.findIndex((s) => s.key === id)).filter((i) => i >= 0); } catch { /* nothing kept */ }
-const onBar = (bar) => { spellsBar.set(bar); book?.set(bar); if (keptBar) try { localStorage.setItem(barKey, JSON.stringify(bar.map((i) => SPELLS[i].key))); } catch { /* nowhere to keep it */ } };
+try {
+  let kept = keptBar ? JSON.parse(localStorage.getItem(barKey) ?? 'null') : null;
+  // Earlier remixes placed these three in the first slots. Remove them once from an old saved bar;
+  // after that, any of them deliberately assigned in the book stays assigned.
+  if (Array.isArray(kept) && !bossMode && !localStorage.getItem(optInKey)) {
+    if (['dragon', 'indra', 'shapeshifter'].every((id, i) => kept[i] === id)) {
+      const oldDefault = ['dragon', 'indra', 'shapeshifter', 'fire', 'explosion', 'time', 'cleave', 'purple', 'atomic'];
+      kept = oldDefault.every((id, i) => kept[i] === id) && kept.length === oldDefault.length ? [...AS_MADE] : kept.slice(3);
+      for (const id of AS_MADE) if (kept.length < KEYS.length && !kept.includes(id)) kept.push(id);
+      localStorage.setItem(barKey, JSON.stringify(kept));
+    }
+    localStorage.setItem(optInKey, '1');
+  }
+  if (Array.isArray(kept)) carried = kept.map((id) => SPELLS.findIndex((s) => s.key === id)).filter((i) => i >= 0);
+} catch { /* nothing kept */ }
+const onBar = (bar) => { spellsBar.set(bar); book?.set(bar); if (keptBar) try { localStorage.setItem(barKey, JSON.stringify(bar.map((i) => SPELLS[i].key))); if (!bossMode) localStorage.setItem(optInKey, '1'); } catch { /* nowhere to keep it */ } };
 // The book of spells (book.js): the wizard's notebook, with his list of every spell there is, his study of the one
 // pointed at, and those carried hanging from it on ribbons. Opened by Tab (or touchpad / View on a pad); its sounds
 // are a menu's. It is the sandbox's, as the spell bar is. While it is up the number keys and the wheel are its own,

@@ -63,12 +63,13 @@ try {
   await page.screenshot({ path: 'shots/eclipse-indra.png' });
   await page.goto('http://game.test/?sandbox&nowizard&patch-test=1&nosound&nomusic&nopad&q=low', { waitUntil: 'commit', timeout: 60000 });
   await page.waitForFunction(() => window.lab?.ready, null, { timeout: 180000 });
+  await page.evaluate(() => window.lab.spells.carry(0, window.lab.keyIndex('dragon')));
   await page.mouse.click(720, 450);
   await page.keyboard.press('1');
   await page.mouse.down();
   await page.waitForFunction(() => window.lab.dragon?.active, null, { timeout: 10000 });
   await page.mouse.up();
-  results.push({ ok: await page.evaluate(() => window.lab.dragon.active), name: 'Keyboard and mouse summon dragon in normal play' });
+  results.push({ ok: await page.evaluate(() => window.lab.dragon.active), name: 'Keyboard and mouse summon dragon after assigning it to slot 1' });
   console.log(JSON.stringify({ results, errors }, null, 2));
   if (errors.length || results.some(r => !r.ok)) process.exitCode = 1;
 } finally {

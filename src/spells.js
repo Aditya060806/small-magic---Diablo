@@ -67,8 +67,8 @@ export const ALL_SPELLS = [
 export const SPELLS = ALL_SPELLS.filter((spell) => BOSS ? BOSS_SPELLS.includes(spell.key) : spell.key !== 'colossus' || COLOSSUS);
 /** The keys spells are carried on, in their order: as each is written on a bead, and as a keyboard calls it. */
 export const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'], CODES = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'];
-/** The spells the staff carries as made, in the order of their keys: from the least of them to the greatest. (Wind and Growth are in the book.) */
-export const AS_MADE = ['dragon', 'indra', 'shapeshifter', 'fire', 'explosion', 'time', 'cleave', 'purple', 'atomic'];
+/** The spells the staff carries as made, in the order of their keys. Growth and the new boss spells begin in the book. */
+export const AS_MADE = ['fire', 'frost', 'explosion', 'singularity', 'tornado', 'time', 'cleave', 'purple', 'atomic'];
 /**
  * How many the staff carries: one to a key, which is fewer than there are spells. (`?keys=8` in the address leaves it
  * so many keys and no more, for looking into the book of spells. Not for players.)
